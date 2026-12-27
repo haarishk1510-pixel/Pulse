@@ -5,6 +5,7 @@ The local implementation includes the storefront, operations dashboard, independ
 | Evidence | Scope |
 |---|---|
 | [Benchmark comparison](BENCHMARKS.md) | Three isolated 10,000-order bursts, one baseline and two optimized |
+| [Process crashes](RECOVERY.md#infrastructure-failure-and-recovery-testing) | Six automatic restarts of affected service groups, one controlled outage and a control checkout. All 71 orders reconciled. |
 | [Recovery exercises](RECOVERY.md) | Local redelivery, decline compensation, delayed processing and replay |
 | [Operations screenshot](docs/images/operations.png) | Regular lab, separate from benchmark data |
 | [Monitoring screenshot](docs/images/grafana.png) | Six provisioned panels with local samples |

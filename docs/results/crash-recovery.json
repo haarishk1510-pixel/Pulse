@@ -1,0 +1,230 @@
+{
+  "verified_orders": 71,
+  "stock": 29,
+  "simulated_inr": 177429,
+  "unresolved_commands": 0,
+  "queues": "Timeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\tconsumers\ninvoice\t0\t0\t1\ngateway\t0\t0\t1\npayment\t0\t0\t1\ninventory\t0\t0\t1\n",
+  "runs": [
+    {
+      "roles": [
+        "inventory"
+      ],
+      "ids": [
+        1,
+        9,
+        2,
+        4,
+        10,
+        3,
+        5,
+        6,
+        7,
+        8
+      ],
+      "stages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "seconds": 1.9304173749987967,
+      "before": "/pulsecrashlab-inventory-1 42715 0",
+      "after": "/pulsecrashlab-inventory-1 43114 1"
+    },
+    {
+      "roles": [
+        "payment"
+      ],
+      "ids": [
+        11,
+        13,
+        14,
+        15,
+        12,
+        20,
+        19,
+        16,
+        17,
+        18
+      ],
+      "stages": [
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment"
+      ],
+      "seconds": 1.243736042000819,
+      "before": "/pulsecrashlab-payment-1 42850 0",
+      "after": "/pulsecrashlab-payment-1 43285 1"
+    },
+    {
+      "roles": [
+        "invoice"
+      ],
+      "ids": [
+        21,
+        23,
+        22,
+        29,
+        28,
+        24,
+        30,
+        25,
+        26,
+        27
+      ],
+      "stages": [
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "invoice"
+      ],
+      "seconds": 1.2288552499958314,
+      "before": "/pulsecrashlab-invoice-1 42657 0",
+      "after": "/pulsecrashlab-invoice-1 43464 1"
+    },
+    {
+      "roles": [
+        "gateway"
+      ],
+      "ids": [
+        34,
+        32,
+        38,
+        31,
+        33,
+        36,
+        39,
+        35,
+        40,
+        37
+      ],
+      "stages": [
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment"
+      ],
+      "seconds": 1.443206124997232,
+      "before": "/pulsecrashlab-gateway-1 42775 0",
+      "after": "/pulsecrashlab-gateway-1 43617 1"
+    },
+    {
+      "roles": [
+        "broker"
+      ],
+      "ids": [
+        42,
+        41,
+        49,
+        50,
+        43,
+        44,
+        47,
+        45,
+        46,
+        48
+      ],
+      "stages": [
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment"
+      ],
+      "seconds": 5.3885928750023595,
+      "before": "/pulsecrashlab-broker-1 42558 0",
+      "after": "/pulsecrashlab-broker-1 43775 1"
+    },
+    {
+      "roles": [
+        "payment",
+        "inventory",
+        "invoice",
+        "gateway",
+        "broker"
+      ],
+      "ids": [
+        51,
+        55,
+        60,
+        52,
+        53,
+        54,
+        56,
+        57,
+        58,
+        59
+      ],
+      "stages": [
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment",
+        "payment"
+      ],
+      "seconds": 3.705367792004836,
+      "before": "/pulsecrashlab-payment-1 43285 1\n/pulsecrashlab-inventory-1 43114 1\n/pulsecrashlab-invoice-1 43464 1\n/pulsecrashlab-gateway-1 43617 1\n/pulsecrashlab-broker-1 43775 1",
+      "after": "/pulsecrashlab-payment-1 44162 2\n/pulsecrashlab-inventory-1 44256 2\n/pulsecrashlab-invoice-1 44289 2\n/pulsecrashlab-gateway-1 44293 2\n/pulsecrashlab-broker-1 44415 2"
+    },
+    {
+      "ids": [
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    {
+      "ids": [
+        66,
+        67,
+        68,
+        69,
+        70
+      ]
+    },
+    {
+      "ids": [
+        71
+      ]
+    }
+  ],
+  "controlled_stop_log": "[61, 62, 63, 64, 65]\nTimeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\ninvoice\t0\t0\ngateway\t0\t0\npayment\t5\t0\ninventory\t0\t0\n\n[66, 67, 68, 69, 70]\noffline None 5\nTimeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\ninvoice\t0\t0\ngateway\t0\t0\npayment\t10\t0\ninventory\t0\t0\n\n[71]\n",
+  "timing": "Seconds from initiating SIGKILL via Colima until all ten orders observed complete and all four consumers registered. Includes polling and command overhead."
+}

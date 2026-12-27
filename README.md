@@ -8,6 +8,18 @@ PULSE takes a simulated headphone purchase through inventory reservation, paymen
 
 ![PULSE operations dashboard showing the four consumers, order statistics, chaos controls and event stream](docs/images/operations.png)
 
+## Infrastructure failure and recovery
+
+With ten orders in flight, I killed the gateway, all three workers and RabbitMQ together. Docker restarted all five processes. **All ten orders finished and all four consumers reconnected within 3.71 seconds** in that run.
+
+| Experiment | Outcome |
+|---|---|
+| Six abrupt crashes, ten orders each | 60/60 completed after automatic restarts. Observed batch recovery ranged from 1.23 to 5.39 s. |
+| Payment and broker deliberately stopped | Five queued messages survived. The gateway held five more commands until the broker was restarted. All ten orders finished after payment restarted. |
+| Post-recovery checkout | One additional order completed normally. |
+
+The ledger audit accounted for **71/71 orders with no duplicate simulated payments**. The single-host lab retained its disks throughout. [Review the method and timings](RECOVERY.md#infrastructure-failure-and-recovery-testing) · [Inspect the captured results](docs/results/crash-recovery.json)
+
 ## Try a payment failure
 
 Start the stack with the [setup guide](SETUP.md). Open [Operations](http://127.0.0.1:8767/) on the machine running PULSE.

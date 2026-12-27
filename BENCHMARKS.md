@@ -1,5 +1,7 @@
 # Benchmark evidence
 
+For the separate 71-order infrastructure test, see [crash recovery measurements](RECOVERY.md#infrastructure-failure-and-recovery-testing). These orders are excluded from the throughput runs below.
+
 **Question:** How long does the last invoice take when six clients submit 10,000 single-unit purchases as fast as the local gateway accepts them?
 
 On the Apple M4 host, the optimized runs finished within 0.09 seconds of each other. The first run increased completion throughput by 259% and reduced p95 order latency by 77% relative to the baseline. These are comparisons of observed bursts, not a capacity guarantee.

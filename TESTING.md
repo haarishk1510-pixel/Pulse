@@ -15,3 +15,5 @@ Start the stack first. Run one test at a time without concurrent purchases. Each
 The monitoring script needs at least two Prometheus scrapes before it runs. The broker drill explicitly selects `colima-pulse`. The original [prototype](PHASE1.md) cannot run these distributed tests.
 
 See [benchmark evidence](BENCHMARKS.md) for isolated load testing. The GitHub workflow performs offline checks only. Hosted execution has not been verified.
+
+The offline checker also validates the [crash evidence](docs/results/crash-recovery.json) against the recovery guide and portfolio. It checks 71 distinct IDs, six process restart records, final queue counts and aggregate totals. It does not terminate processes or repeat the live ledger audit.

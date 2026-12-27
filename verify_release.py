@@ -9,6 +9,35 @@ import tempfile
 
 root = Path(__file__).resolve().parent
 
+def check_crashes():
+    report = json.loads((root/'docs/results/crash-recovery.json').read_text())
+    runs = report['runs']
+    assert [len(r['ids']) for r in runs] == [10]*6 + [5, 5, 1]
+    assert sorted(i for r in runs for i in r['ids']) == list(range(1, 72))
+    roles = {'gateway', 'invoice', 'inventory', 'payment', 'broker'}
+    assert {r['roles'][0] for r in runs[:5]} == roles
+    assert set(runs[5]['roles']) == roles
+    guide = (root/'RECOVERY.md').read_text()
+    portfolio = (root/'docs/PULSE-Portfolio.html').read_text()
+    for run in runs[:6]:
+        assert len(run['stages']) == 10 and 'complete' not in run['stages']
+        before = [line.split() for line in run['before'].splitlines()]
+        after = [line.split() for line in run['after'].splitlines()]
+        assert len(before) == len(after) == len(run['roles'])
+        for role, (name, pid, count), (new_name, new_pid, new_count) in zip(run['roles'], before, after):
+            assert name == new_name == f'/pulsecrashlab-{role}-1'
+            assert pid != new_pid and int(new_count) == int(count)+1
+        label = f"{run['seconds']:.2f} s"
+        assert label in guide and label in portfolio
+    assert report['verified_orders'] == 71 and report['stock'] == 100-71
+    assert report['simulated_inr'] == 71*2499 and report['unresolved_commands'] == 0
+    assert {line.split()[0] for line in report['queues'].splitlines()
+            if line.split()[1:] == ['0','0','1']} == roles - {'broker'}
+    assert [line.split()[1] for line in report['controlled_stop_log'].splitlines()
+            if line.startswith('payment')] == ['5','10']
+    print('Crash evidence verified: six restart records and 71 unique order IDs')
+
+
 def check():
     if not __debug__:
         raise RuntimeError('Run without -O')
@@ -38,6 +67,7 @@ def check():
                 'gateway','inventory','payment','invoice'}
             assert (src/'load.py').read_bytes()==(root/'benchmark/load.py').read_bytes()
             print(folder, 'verified',actual['orders'],'orders')
+    check_crashes()
     print('Release checks passed')
 
 if __name__ == '__main__':
