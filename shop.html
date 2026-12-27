@@ -1,0 +1,95 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Pulse Audio • Store</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1180px,92%);background:#faf9f6;color:#212320;font:16px Arial,sans-serif}header,nav,.row,section{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:80px}strong{font-size:23px;letter-spacing:-1px}button,select{font:inherit;border:0;border-radius:28px;background:#22241f;color:white;padding:13px 21px;cursor:pointer}button:hover{opacity:.78}button:disabled{opacity:.45}nav button:first-child,.light{background:transparent;color:inherit;padding:10px}
+section{background:linear-gradient(115deg,#f6b792,#ed784e);padding:3% 6%;border-radius:26px;overflow:hidden}section svg{width:43%;transform:rotate(17deg)}small{font:12px monospace;letter-spacing:1px}h1{font-size:clamp(40px,6.3vw,86px);line-height:.94;letter-spacing:-.065em;margin:22px 0}p{line-height:1.5}h2{letter-spacing:-1px;font-size:29px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:55px}article{min-width:0}.photo{border-radius:20px;text-align:center;background:#eeede9;padding:6%}article svg{width:72%;transition:.3s}.photo:hover svg{transform:scale(1.06) rotate(-6deg)}h3{margin:17px 0 6px}article button{padding:10px 16px;margin-top:10px}dialog{border:0;border-radius:22px;padding:24px;width:min(485px,96vw);max-height:90vh;color:inherit}dialog::backdrop{background:#17181670}.line{border-top:1px solid #ddd;padding:16px 0}.wide,select{width:100%;margin-top:12px}select{background:#efefea;color:inherit}.qty button{padding:6px 11px}.qty{white-space:nowrap}#err{color:#ac3110}time{color:#666;font-size:13px}a{color:inherit}footer{padding:24px 0;border-top:1px solid #ddd}dialog h2{margin:5px 0 18px}
+@media(max-width:700px){main{grid-template-columns:1fr 1fr;gap:16px 10px}section{display:block;padding:24px;position:relative}section svg{position:absolute;right:-6%;bottom:8%;width:49%}section p{width:55%}h1{font-size:44px}strong{font-size:19px}nav{gap:0}button,nav button:first-child{padding:10px 12px}article .row{display:block}h3{font-size:16px}body{font-size:14px}h2{font-size:24px}}
+</style>
+<header><strong>ϟ PULSE</strong><nav><button onclick="historyView()">My orders</button><button id=bag onclick="basket()">Bag (0)</button></nav></header>
+<section><div><small>PULSE AUDIO / 01</small><h1>Find your<br>frequency.</h1><p>Over-ear headphones in six finishes.</p><button onclick="document.querySelector('main').scrollIntoView({behavior:'smooth'})">Shop now ↓</button></div></section>
+<div class=row><h2>Headphones</h2><span id=stock>Loading…</span></div><main></main>
+<footer>Local demo · Simulated purchases only &nbsp; <a href="/">Operations ↗</a></footer>
+<dialog><div class=row><h2 id=title></h2><button class=light onclick="dlg.close()" aria-label="Close">✕</button></div><div id=panel></div><p role=alert id=err></p></dialog>
+<script>
+const $=id=>document.getElementById(id),dlg=document.querySelector('dialog'),panel=$('panel'),money=n=>'₹'+n.toLocaleString('en-IN')
+const colors={ink:'#323535',clay:'#b65031',mist:'#a1b4c2',moss:'#606e52',sand:'#d1b89b',plum:'#78596f'}
+function phones(id,c){
+ const cup=x=>`<g transform="translate(${x} 188) rotate(${x<150?-14:14})">
+ <rect x="-34" y="-83" width="68" height="148" rx="33" fill="url(#a${id})"/>
+ <rect x="-29" y="-65" width="65" height="133" rx="31" fill="url(#a${id})" stroke="#0003"/>
+ <ellipse cx="-7" rx="36" ry="62" fill="url(#b${id})" stroke="#fff4"/>
+ <ellipse cx="-7" rx="30" ry="55" fill="none" stroke="#0002"/>
+ <path d="M-18 1h6l4-12 4 20 4-8h5" fill="none" stroke="#fff9" stroke-width="2"/></g>`
+ return `<svg viewBox="0 0 300 290" aria-hidden="true"><defs><linearGradient id="a${id}"><stop stop-color="#191919"/><stop offset=".38" stop-color="${c}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="#111"/></linearGradient><linearGradient id="b${id}" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".23" stop-color="${c}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="#222"/></linearGradient></defs>
+ <ellipse cx="149" cy="259" rx="99" ry="9" fill="#18120f33" style="filter:blur(7px)"/>
+ <path d="M44 171C-3 -18 302 -18 256 171" fill="none" stroke="url(#a${id})" stroke-width="31"/>
+ <path d="M34 146C15 -13 286 -13 266 146" fill="none" stroke="#fff4" stroke-width="3"/>
+ ${cup(65)}${cup(235)}</svg>`
+}
+document.querySelector('section').insertAdjacentHTML('beforeend',phones('hero',colors.ink))
+let products={},cart=JSON.parse(localStorage.bag||'{}'),tokens=JSON.parse(localStorage.orders||'[]'),view='',version=0
+const keys=()=>Object.keys(cart),sum=f=>keys().reduce((a,k)=>a+cart[k]*f(k),0),price=()=>sum(k=>products[k][1])
+async function api(path,data){
+ const res=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ if(!res.ok)throw Error('Request failed. Please retry.')
+ return res.json()
+}
+async function catalog(){
+ try{
+ const s=await api('/catalog'); products=s.products
+ $('stock').textContent=s.stock+' units available'
+ document.querySelector('main').innerHTML=Object.entries(products).map(([k,[name,n]])=>`<article><div class=photo>${phones(k,colors[k])}</div><div class=row><div><h3>${name}</h3>${money(n)}</div><button onclick="change('${k}',1)" aria-label="Add ${name}">Add +</button></div></article>`).join('')
+ }catch{$('stock').textContent='Offline · retrying'}
+}
+function save(){localStorage.bag=JSON.stringify(cart);$('bag').textContent='Bag ('+sum(()=>1)+')'}
+function show(name,html){version++;view=name;$('title').textContent=name;panel.innerHTML=html;$('err').textContent='';dlg.showModal()}
+function change(k,n){
+ const v=(cart[k]||0)+n
+ if(v>10){basket();$('err').textContent='Maximum 10 per finish.';return}
+ if(v)cart[k]=v;else delete cart[k]
+ delete localStorage.pending;save();basket()
+}
+function basket(){
+ if(!keys().length)return show('Your bag','Your bag is empty.')
+ show('Your bag',keys().map(k=>`<div class="row line"><div>${products[k][0]}<p>${money(products[k][1]*cart[k])}</p></div><div class=qty><button aria-label="Decrease" onclick="change('${k}',-1)">−</button> ${cart[k]} <button aria-label="Increase" onclick="change('${k}',1)">+</button></div></div>`).join('')+`<button class=wide onclick="checkout()">Checkout · ${money(price())}</button><button class="wide light" onclick="dlg.close()">Continue shopping</button>`)
+}
+const lines=items=>Object.entries(items).map(([k,n])=>n+' × '+products[k][0]+' — '+money(n*products[k][1])).join('\n')
+function checkout(){
+ show('Checkout',`<p style="white-space:pre-line">${lines(cart)}</p><h3>Total ${money(price())}</h3><p>Simulation only. No charge or delivery.</p><label>Demo payment<select id=mode><option value=normal>Approve payment</option><option value=decline>Decline payment</option><option value=outage>Approve with invoice outage</option></select></label><button class=wide onclick="place(this)">Place order</button><button class="wide light" onclick="basket()">Edit bag</button>`)
+}
+async function place(btn){
+ btn.disabled=true
+ const mode=$('mode').value
+ let req=JSON.parse(localStorage.pending||'null')
+ if(!req||req.mode!==mode)req={mode,cart,token:crypto.randomUUID()}
+ localStorage.pending=JSON.stringify(req)
+ try{
+ await api('/checkout',req)
+ tokens=[req.token,...tokens];localStorage.orders=JSON.stringify(tokens)
+ cart={};delete localStorage.pending;save();historyView()
+ }catch(e){$('err').textContent=e.message;btn.disabled=false}
+}
+let records=[]
+function invoice(id){
+ const r=records.find(x=>x.id===id)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['PULSE AUDIO • SIMULATED INVOICE\nPLS-'+id+'\n'+new Date(r.events[0].at*1000).toLocaleString()+'\n\n'+lines(JSON.parse(r.items))+'\n\nTotal '+money(r.amount)+'\nNo real payment collected.'],{type:'text/plain;charset=utf-8'}))
+ a.download='Pulse-'+id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function historyView(){show('My orders','Checking orders…');historyPage(0)}
+async function historyPage(start){
+ const v=++version
+ try{
+ const rows=await api('/history',{tokens:tokens.slice(start,start+20)})
+ if(v!==version||!dlg.open)return
+ records=rows
+ const html=rows.map(r=>`<div class=line><div class=row><b>PLS-${r.id} · ${money(r.amount)}</b><b>${r.stage}</b></div><p style="white-space:pre-line">${lines(JSON.parse(r.items))}</p>${r.events.map(e=>'<p><time>'+new Date(e.at*1000).toLocaleTimeString()+'</time> · '+e.message+'</p>').join('')}${r.stage==='complete'?'<button onclick="invoice('+r.id+')">Download invoice</button>':r.stage==='blocked'?'<a href="/">Restore invoice in Operations ↗</a>':''}</div>`).join('')
+ const content=(html||'No orders in this browser yet.')+(start?'<button onclick="historyPage('+(start-20)+')">Newer</button>':'')+(tokens.length>start+20?'<button onclick="historyPage('+(start+20)+')">Older</button>':'')
+ if(panel.innerHTML!==content)panel.innerHTML=content
+ $('err').textContent=''
+ if(rows.every(r=>['complete','declined','sold out'].includes(r.stage))){catalog();return}
+ }catch{if(v===version)$('err').textContent='Reconnecting…'}
+ setTimeout(()=>{if(v===version&&dlg.open)historyPage(start)},700)
+}
+save();catalog();setInterval(catalog,10000)
+</script></html>

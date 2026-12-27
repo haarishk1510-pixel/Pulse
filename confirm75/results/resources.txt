@@ -1,0 +1,42 @@
+1798390928
+pulse75repeat-payment-1 0.01% 28.44MiB / 1.914GiB
+pulse75repeat-inventory-1 5.79% 30.07MiB / 1.914GiB
+pulse75repeat-gateway-1 73.23% 64.05MiB / 1.914GiB
+pulse75repeat-invoice-1 0.01% 28.44MiB / 1.914GiB
+pulse75repeat-broker-1 9.01% 97.98MiB / 1.914GiB
+pulse75repeat-jaeger-1 0.38% 10.31MiB / 1.914GiB
+1798390933
+pulse75repeat-payment-1 1.70% 28.89MiB / 1.914GiB
+pulse75repeat-inventory-1 29.46% 31.13MiB / 1.914GiB
+pulse75repeat-gateway-1 47.91% 64.52MiB / 1.914GiB
+pulse75repeat-invoice-1 0.01% 28.44MiB / 1.914GiB
+pulse75repeat-broker-1 46.00% 89.85MiB / 1.914GiB
+pulse75repeat-jaeger-1 1.81% 12.36MiB / 1.914GiB
+1798390938
+pulse75repeat-payment-1 5.63% 29.98MiB / 1.914GiB
+pulse75repeat-inventory-1 30.22% 31.28MiB / 1.914GiB
+pulse75repeat-gateway-1 42.56% 66.22MiB / 1.914GiB
+pulse75repeat-invoice-1 1.44% 28.93MiB / 1.914GiB
+pulse75repeat-broker-1 47.85% 88.45MiB / 1.914GiB
+pulse75repeat-jaeger-1 2.06% 11.2MiB / 1.914GiB
+1798390943
+pulse75repeat-payment-1 29.12% 31.25MiB / 1.914GiB
+pulse75repeat-inventory-1 0.01% 30.6MiB / 1.914GiB
+pulse75repeat-gateway-1 42.15% 66.43MiB / 1.914GiB
+pulse75repeat-invoice-1 6.62% 30.49MiB / 1.914GiB
+pulse75repeat-broker-1 47.62% 87.77MiB / 1.914GiB
+pulse75repeat-jaeger-1 1.83% 12.81MiB / 1.914GiB
+1798390948
+pulse75repeat-payment-1 0.02% 30.54MiB / 1.914GiB
+pulse75repeat-inventory-1 0.02% 30.6MiB / 1.914GiB
+pulse75repeat-gateway-1 41.44% 66.44MiB / 1.914GiB
+pulse75repeat-invoice-1 35.85% 31.26MiB / 1.914GiB
+pulse75repeat-broker-1 50.28% 88.03MiB / 1.914GiB
+pulse75repeat-jaeger-1 2.01% 11.29MiB / 1.914GiB
+1798390953
+pulse75repeat-payment-1 0.05% 30.54MiB / 1.914GiB
+pulse75repeat-inventory-1 0.06% 30.6MiB / 1.914GiB
+pulse75repeat-gateway-1 1.07% 35.65MiB / 1.914GiB
+pulse75repeat-invoice-1 0.05% 31.16MiB / 1.914GiB
+pulse75repeat-broker-1 0.52% 86.55MiB / 1.914GiB
+pulse75repeat-jaeger-1 0.04% 11.37MiB / 1.914GiB

@@ -1,0 +1,3 @@
+#!/bin/sh
+cd "$(dirname "$0")"
+exec docker --context colima-pulse compose -p "${BENCH_PROJECT:-pulse75repeat}" -f compose.yml "$@"

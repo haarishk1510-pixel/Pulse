@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULSE · Order lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:0 4% 45px;background:#f5f6f8;color:#172335;font:15px system-ui}
+header,section,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid #dce1e7}strong{font-size:21px;letter-spacing:3px}svg{vertical-align:middle;margin-right:9px}small,label,time{font:12px monospace;color:#59677d}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-2px;margin:36px 0 6px}p{color:#59677d;margin:0 0 24px}
+article,section{background:white;border:1px solid #dfe4eb;border-radius:16px;padding:22px}
+section{background:#12253b;color:white;border:0;padding:26px}section small{color:#b6c8dd}h2{font-size:18px;margin:0 0 14px}section h2{margin:6px 0 0}
+button,select{font:inherit;border:1px solid #cad4dc;border-radius:9px;padding:12px;background:white;color:#152438}button{cursor:pointer;background:#75edca;border-color:transparent;font-weight:650}button:hover{background:#4addb2}
+.grid,main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}b{display:block;font-size:32px;margin-top:8px;font-variant-numeric:tabular-nums}
+main{grid-template-columns:1fr 1.45fr}main article{min-width:0}.list{max-height:350px;overflow:auto}.row{padding:14px 0;border-top:1px solid #edf0f3;font-size:14px}.row button{padding:6px;font-size:13px}em{font:13px monospace;color:#415572}.tag{background:#eef1ff;color:#494ebb;padding:5px 9px;border-radius:6px;text-transform:capitalize}.blocked,.declined{background:#fff1dc;color:#9c4a08}.complete,#live{color:#087356;background:#daf8ee}#live{padding:7px 12px;border-radius:30px}.empty{color:#64748b;padding:25px 0}#error{color:#af3500}
+@media(max-width:750px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}article{padding:16px}}
+</style>
+<header><strong><svg width="36" height="34" viewBox="0 0 36 34"><rect width="36" height="34" rx="9" fill="#12253b"/><path d="M4 18H11L15 7L21 27L25 15L27 18H32" stroke="#75edca" stroke-width="2.4" fill="none"/></svg>PULSE</strong><a href="/shop" id="shoplink" hidden>Shop ↗</a><small id="live">Connecting…</small></header>
+<h1>Order processing lab</h1><p>Follow a simulated purchase from stock reservation to invoice. No real payments.</p>
+<section><div><small>TEST PRODUCT &nbsp; / &nbsp; 01</small><h2>Studio headphones · ₹2,499</h2></div>
+<div class="bar"><select id="mode" aria-label="Scenario"><option value="normal">Successful payment</option><option value="decline">Payment declined</option><option value="outage">Invoice outage</option></select><button id="buy">Place order →</button></div></section>
+<div id="error" role="alert"></div>
+<div class="grid"><article>Orders<b id="total">–</b></article><article>Stock left<b id="stock">–</b></article><article>Payments<b id="paid">–</b></article><article>Awaiting replay<b id="blocked">–</b></article></div>
+<main><article><h2>Orders</h2><div class="list" id="orders"></div></article><article><h2>Event stream</h2><div class="list" id="events"></div></article></main>
+<script>
+const el=id=>document.getElementById(id), ref=i=>'PLS-'+String(i).padStart(4,'0')
+let last='',pending
+async function refresh(){
+ try{
+ const res=await fetch('/state'), data=await res.text(), s=JSON.parse(data)
+ el('live').textContent=s.distributed?'● Phase 2 · Local API':'● Local · online'
+ el('shoplink').hidden=!s.distributed; if(last===data)return
+ for(const [k,v] of Object.entries({total:s.orders.length,stock:s.stock,paid:s.paid,blocked:s.orders.filter(o=>o.stage==='blocked').length}))el(k).textContent=v
+ el('orders').innerHTML=s.orders.map(o=>'<div class="row"><em>'+ref(o.id)+'</em><span class="tag '+o.stage+'">'+o.stage+'</span>'+(o.stage==='blocked'?'<button data-id="'+o.id+'">Restore & replay</button>':'')+'</div>').join('')||'<div class="empty">Place an order to start.</div>'
+ el('events').innerHTML=s.events.map(e=>'<div class="row"><em>'+ref(e.id)+'</em><span>'+e.message+'</span><time>'+new Date(e.at*1000).toLocaleTimeString()+'</time></div>').join('')||'<div class="empty">Events will appear here as the worker runs.</div>'
+ last=data
+ }catch{el('live').textContent='Offline · retrying'}
+}
+async function send(path,body,button){
+ button.disabled=true
+ el('error').textContent=''
+ try{
+ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!res.ok)throw Error((await res.json()).error)
+ if(path==='/orders')pending=null
+ await refresh()
+ }catch(e){el('error').textContent=e.message}
+ finally{button.disabled=false}
+}
+el('buy').onclick=()=>{const mode=el('mode').value;if(pending?.mode!==mode)pending={mode,token:crypto.randomUUID()};send('/orders',pending,el('buy'))}
+el('orders').onclick=e=>{if(e.target.dataset.id)send('/replay',{id:e.target.dataset.id},e.target)}
+refresh();setInterval(refresh,500)
+</script></html>

@@ -1,0 +1,150 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse · Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1240px,94%);background:#0b1018;color:#f0f4fa;font:14px system-ui;--green:#63e7bf;--muted:#a0aec4;--edge:#273141;--orange:#ffbc78;color-scheme:dark;padding-bottom:40px}
+header,.row,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{height:72px;border-bottom:1px solid var(--edge)}strong{font-size:19px;letter-spacing:3px}svg{vertical-align:middle;margin-right:10px}small,time,.mono{color:var(--muted);font:12px ui-monospace,monospace}a{color:inherit;text-decoration:none}h1{font-size:32px;letter-spacing:-1px;margin:24px 0}h2{font-size:16px;margin:0}button,select,input{background:#202a39;border:1px solid #354154;border-radius:8px;padding:10px 13px;color:inherit;font:inherit;max-width:100%}button,select{cursor:pointer}button:hover,a:hover{color:var(--green)}button.primary{color:#062820;background:var(--green);border-color:transparent;font-weight:650}button:disabled{opacity:.5}.grid,main,.flow{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+article,dialog{background:#121a26;border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}.grid article{color:var(--muted)}b{display:block;font-size:30px;letter-spacing:-1px;margin:9px 0 6px;color:#fff;font-variant-numeric:tabular-nums}
+.good,.complete{color:var(--green)}.warn,.blocked,.declined,.sold{color:var(--orange)}.flow{gap:32px;margin:20px 0 0}.node{position:relative;padding:16px;background:#192333;border:1px solid #334056;border-radius:11px}.node.active{border-color:var(--green);background:#152e30}.node+.node:before{content:'→';position:absolute;left:-27px;top:36%;color:#788da9;font-size:20px}.node.active:before{color:var(--green)}.node p{margin:10px 0 6px}.node span{font-weight:600;text-transform:capitalize}
+main{grid-template-columns:1.5fr 1fr;margin-top:14px}.bars{height:140px;display:flex;align-items:end;gap:3px;background:repeating-linear-gradient(to top,#283445 0 1px,transparent 1px 25%);margin:16px 0 10px}.bars i{flex:1;background:linear-gradient(#7aefd1,#248a82);border-radius:3px 3px 0 0;min-height:2px}.bars i:hover{background:white}.line{padding:13px 0;border-bottom:1px solid var(--edge);font-size:13px}.stream{height:205px;overflow:auto;margin-top:10px}.link{background:none;padding:0;border:0;color:#a4bcff;font:13px monospace}.table{overflow:auto;max-height:440px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:13px 8px;border-bottom:1px solid var(--edge)}th{color:var(--muted);font-size:12px;font-weight:500;position:sticky;top:0;background:#121a26}td button{padding:6px 10px}.pill{background:#253045;border-radius:20px;padding:5px 10px;font-size:12px;text-transform:capitalize}dialog{width:min(500px,94%);color:inherit}dialog::backdrop{background:#050812af}#error{color:var(--orange);margin-bottom:10px}#health{font-size:13px}.chart{position:relative}.chart em{position:absolute;top:45%;width:100%;text-align:center;color:var(--muted);font-style:normal;pointer-events:none}
+@media(max-width:850px){.grid,.flow{grid-template-columns:1fr 1fr;gap:8px}.node+.node:before{display:none}main{grid-template-columns:1fr}article,.node{padding:13px}b{font-size:23px}header{height:auto;padding:16px 0}h1{margin:18px 0 4px;font-size:26px}#actions{margin-bottom:12px}.bars{gap:1px}input{width:132px}nav{gap:6px}select,button{font-size:13px;padding:9px}}
+</style>
+<header><strong><svg width="34" height="32" viewBox="0 0 34 32"><path d="M1 17H9L14 4L20 28L25 13L28 17H34" fill="none" stroke="#63e7bf" stroke-width="3"/></svg>PULSE</strong><nav><span id=health>Connecting…</span>　<a href="http://127.0.0.1:3300/d/pulse/operations" target="_blank">Grafana ↗</a> <a href="/shop">Storefront ↗</a></nav></header>
+<div class=row><h1>Operations overview</h1><nav id=actions><select id=mode aria-label="Test scenario"><option value=normal>Successful payment</option><option value=decline>Payment decline</option><option value=outage>Invoice outage</option></select><button class=primary id=buy>+ Test order</button></nav></div>
+<div id=error role=alert></div><div class=grid id=metrics></div>
+<article><div class=row><h2>Order flow</h2><small id=broker></small></div><div class=flow id=flow></div></article>
+<article style="margin-bottom:14px;border-left:3px solid #ffbc78">
+<div class=row><h2>Chaos simulator</h2><small id=labState>Connecting…</small></div>
+<p style="color:var(--muted)" id=explain></p>
+<div class=row><nav>
+<select id=target aria-label="Target worker"><option value=payment>Payment</option><option value=inventory>Inventory</option><option value=invoice>Invoice</option></select>
+<select id=fault aria-label="Fault"><option value=requeue>Requeue after commit</option><option value=delay>Processing delay</option><option value=duplicate>Duplicate delivery</option></select>
+<select id=seconds aria-label="Hold duration"><option value=3>3 seconds</option><option selected value=5>5 seconds</option><option value=10>10 seconds</option><option value=15>15 seconds</option></select>
+</nav><nav><button id=halt class=warn hidden>Stop fault</button><button id=start class=primary disabled>Run drill</button></nav></div>
+<p><small>Creates one simulated ₹2,499 order. Other orders may queue behind this worker. Stopping releases the hold and keeps the order.</small></p>
+<div id=lab></div><details id=recent hidden><summary style="cursor:pointer;color:var(--muted)">Previous drills</summary><div id=runs></div></details>
+</article>
+<main><article><div class=row><h2>Event activity</h2><select id=range aria-label="Chart period"><option value=1>Last minute</option><option value=15 selected>Last 15 min</option><option value=60>Last hour</option></select></div><div id=chart class=chart></div></article>
+<article><div class=row><h2>Live events</h2><small>Latest 60</small></div><div class=stream id=feed></div></article></main>
+<article><div class=row><h2>Orders</h2><nav><input type=search id=search placeholder="Find order ID" aria-label="Find order ID"><select id=filter aria-label="Order status"><option value="">All statuses</option><option>Processing</option><option>Blocked</option><option>Complete</option><option>Declined</option><option>Sold out</option></select></nav></div>
+<div class=table><table><thead><tr><th>Order ↗</th><th>Placed</th><th>Units</th><th>Amount</th><th>Status</th><th>Retries scheduled</th><th>Elapsed</th><th>Action</th></tr></thead><tbody id=orders></tbody></table></div></article>
+<dialog id=detail><div class=row><h2 id=title></h2><button onclick="$('detail').close()">Close</button></div><a id=jaeger class=good target="_blank" hidden>Open in Jaeger ↗</a><div id=trace></div></dialog>
+<script>
+const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN'),clock=t=>new Date(t*1000).toLocaleTimeString('en-GB'),ref=i=>'PLS-'+String(i).padStart(4,'0')
+let data,selected,pending,traceKey='',lastTable='',lastFeed=''
+const active=o=>['inventory','payment','invoice','release'].includes(o.stage)
+const link=i=>'<button class=link onclick="inspectOrder('+i+')">'+ref(i)+'</button>'
+async function request(url,body){
+ const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(!r.ok)throw Error('Request failed. Check the current order status.')
+ return r.json()
+}
+const names={delay:'Processing delay',duplicate:'Duplicate delivery',requeue:'Requeue after commit'}
+$('fault').onchange=()=>{
+ const f=$('fault').value
+ $('seconds').hidden=f==='duplicate'
+ $('explain').textContent=({
+  delay:'Hold the message before the worker writes to its database, then resume.',
+  requeue:'Commit the change, hold the reply, then return the message to RabbitMQ. Watch the worker reuse the saved result.',
+  duplicate:'Send two copies of the same command immediately. Check whether the second copy is suppressed.'
+ })[f]
+}
+$('fault').onchange()
+let busy=false,runBody
+async function control(url,body){
+ busy=true;$('start').disabled=$('halt').disabled=true;$('error').textContent=''
+ try{
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const reply=await res.json()
+ if(!res.ok)throw Error(reply.error)
+ runBody=null
+ data=await request('/ops')
+ }catch(e){$('error').textContent=e.message}
+ finally{busy=false;if(data)render()}
+}
+$('start').onclick=()=>{
+ const settings={target:$('target').value,fault:$('fault').value,seconds:+$('seconds').value}
+ if(!runBody||Object.keys(settings).some(k=>settings[k]!==runBody[k]))runBody={...settings,token:crypto.randomUUID()}
+ control('/drill',runBody)
+}
+$('halt').onclick=()=>control('/stop',{id:data.drills[0].id})
+function lab(){
+ const [d,...past]=data.drills
+ const ongoing=d&&!['complete','sold out','declined'].includes(d.stage)
+ const holding=ongoing&&!d.ended&&!d.stopped&&d.fault!=='duplicate'
+ $('start').disabled=busy||!!ongoing||!data.stock
+ $('halt').hidden=!holding;$('halt').disabled=busy
+ $('labState').textContent=holding&&d.hit?'Hold · ~'+Math.max(0,Math.ceil(d.seconds+ d.hit-Date.now()/1000))+' s left':ongoing?'Processing':'Ready'
+ const summary=r=>{
+ const order=data.orders.find(o=>o.id===r.id)
+ const elapsed=r.hit&&r.ended?'Worker reply in '+(r.ended-r.hit).toFixed(2)+' s':''
+ const total=r.stage==='complete'?'Total '+(order.latest-order.started).toFixed(2)+' s':''
+ return `<div class=line>${link(r.id)}<span>${r.target} · ${names[r.fault]}${r.stopped?' · stopped':''}</span><small>${elapsed}　${total}</small><span class="${r.dedup?'good':''}">${r.dedup} duplicates suppressed</span><span class="pill ${r.stage}">${r.stage}</span></div>`
+ }
+ $('lab').innerHTML=d?summary(d):''
+ $('recent').hidden=!past.length
+ $('runs').innerHTML=past.map(summary).join('')
+}
+
+function render(){
+ lab()
+ const {orders,queues,stock,now,revenue,pending}=data
+ const count=s=>orders.filter(o=>o.stage===s).length
+ const done=orders.filter(o=>o.stage==='complete').map(o=>o.latest-o.started).sort((a,b)=>a-b)
+ const card=(label,n,sub)=>'<article>'+label+'<b>'+n+'</b><small>'+sub+'</small></article>'
+ $('metrics').innerHTML=card('Total orders',orders.length,orders.filter(active).length+' processing · '+done.length+' complete')+
+ card('Simulated payments',money(revenue),stock+' units in stock')+
+ card('Awaiting replay',count('blocked'),count('declined')+' declined · '+count('sold out')+' sold out')+
+ card('P95 completion',done.length?done[Math.ceil(done.length*.95)-1].toFixed(2)+' s':'—','All completed · includes retries')
+ const ok=queues&&Object.values(queues).every(q=>q.consumers)
+ $('health').className=ok?'good':'warn'
+ $('health').textContent='● '+(!queues?'Broker unavailable':ok?'All consumers online':'Missing consumer')+' · '+clock(now)
+ $('broker').textContent='RabbitMQ · '+pending+' awaiting dispatch'
+ $('flow').innerHTML=['gateway','inventory','payment','invoice'].map(k=>{
+ const q=queues?.[k],n=orders.filter(o=>o.stage===k||(k==='inventory'&&o.stage==='release')).length
+ return `<div class="node ${n||q?.ready?'active':''}"><div class=row><span>${k}</span><span class="${q?.consumers?'good':'warn'}">${q?q.consumers?'●':'○':'?'}</span></div><p>${q?q.ready:'—'} ready · ${q?q.consumers:'—'} consumers</p><small>${k==='gateway'?'Reply queue':n+' orders at stage'}</small></div>`}).join('')
+ const key=data.events[0]?.seq||'empty'
+ if(lastFeed!==key){
+ $('feed').innerHTML=data.events.map(e=>`<div class=line>${link(e.id)} <span class="${/failed|declined/i.test(e.message)?'warn':''}">${e.message}</span><time>${clock(e.at)}</time></div>`).join('')||'No events yet'
+ lastFeed=key
+ }
+ chart();table()
+ if($('detail').open)trace()
+}
+function chart(){
+ if(!data)return
+ const width=Number($('range').value),end=data.now,bins=Array(60).fill(0)
+ for(const [at,n] of data.traffic){const i=59-Math.floor((end-at)/width);if(i>=0&&i<60)bins[i]+=n}
+ const peak=Math.max(...bins)
+ $('chart').innerHTML='<div class=bars>'+bins.map((n,i)=>`<i title="${clock(end-(60-i)*width+1)} · ${n} events" style="height:${peak?n*100/peak:0}%;opacity:${n?1:.12}"></i>`).join('')+'</div>'+(peak?'':'<em>No events in this window</em>')+`<div class=row><small>${clock(end-60*width)}</small><small>${bins.reduce((a,b)=>a+b)} events · peak ${peak} / ${width}s</small><small>${clock(end)}</small></div>`
+}
+function table(){
+ if(!data)return
+ const f=$('filter').value.toLowerCase(),s=$('search').value.trim().toUpperCase()
+ const rows=data.orders.filter(o=>(!f||f===o.stage||(f==='processing'&&active(o)))&&ref(o.id).includes(s))
+ const html=rows.map(o=>`<tr><td>${link(o.id)}</td><td>${new Date(o.started*1000).toLocaleString('en-GB')}</td><td>${o.units}</td><td>${money(o.amount)}</td><td><span class="pill ${o.stage}">${o.stage}</span></td><td>${o.attempts}</td><td>${Math.max(0,(active(o)||o.stage==='blocked'?data.now:o.latest)-o.started).toFixed(1)}s</td><td>${o.stage==='blocked'?'<button data-id="'+o.id+'">Restore & replay</button>':'—'}</td></tr>`).join('')||'<tr><td colspan=8>No matching orders</td></tr>'
+ if(html!==lastTable){$('orders').innerHTML=html;lastTable=html}
+}
+function inspectOrder(i){selected=i;const tid=data.orders.find(o=>o.id===i)?.trace_id;$('jaeger').hidden=!tid;if(tid)$('jaeger').href='http://127.0.0.1:16686/trace/'+tid;traceKey='';$('title').textContent=ref(i)+' · Timeline';$('trace').textContent='Loading…';$('detail').showModal();trace()}
+async function trace(){
+ const i=selected,key=i+'-'+data.orders.find(o=>o.id===i)?.latest
+ if(key===traceKey)return
+ try{
+ const events=await request('/trace/'+i)
+ if(i!==selected)return
+ $('trace').innerHTML=events.map(e=>`<div class=line><time>${clock(e.at)}</time>${e.message}<small>+${(e.at-events[0].at).toFixed(2)}s</small></div>`).join('')
+ traceKey=key
+ }catch{$('trace').textContent='Timeline unavailable'}
+}
+async function poll(){
+ try{data=await request('/ops');render()}catch{$('health').className='warn';$('health').textContent='Offline · showing last sample'}
+ setTimeout(poll,900)
+}
+async function send(btn,url,body){
+ btn.disabled=true;$('error').textContent=''
+ try{await request(url,body);pending=null}
+ catch(e){$('error').textContent=e.message}
+ finally{btn.disabled=false}
+}
+$('buy').onclick=()=>{const mode=$('mode').value;if(pending?.mode!==mode)pending={mode,token:crypto.randomUUID()};send($('buy'),'/orders',pending)}
+$('orders').onclick=e=>{if(e.target.dataset.id)send(e.target,'/replay',{id:e.target.dataset.id})}
+$('range').onchange=chart;$('search').oninput=table;$('filter').onchange=table;poll()
+</script></html>

@@ -1,0 +1,38 @@
+x-app: &app
+  image: pulse-benchmark75:local
+  environment:
+    PULSE_INITIAL_STOCK: "10000"
+  depends_on: [broker,jaeger]
+services:
+  broker:
+    image: rabbitmq:4-alpine
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    environment:
+      MEMORY_MAX_TRACES: "150"
+      COLLECTOR_OTLP_ENABLED: "true"
+  gateway:
+    <<: *app
+    build: ..
+    command: gateway
+    volumes: [orders:/data]
+  inventory:
+    <<: *app
+    command: inventory
+    volumes: [stock:/data]
+  payment:
+    <<: *app
+    command: payment
+    volumes: [payments:/data]
+  invoice:
+    <<: *app
+    command: invoice
+    volumes: [invoices:/data]
+volumes:
+  orders:
+  stock:
+  payments:
+  invoices:
+networks:
+  default:
+    internal: true
